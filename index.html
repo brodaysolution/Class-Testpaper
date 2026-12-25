@@ -184,7 +184,7 @@ footer img{height:56px;width:auto;margin:0 auto 10px}
   <details><summary>Apa beza Kelas Cemerlang atau Fast-Track dengan AIP?</summary><p>Kelas Cemerlang dan Fast-Track berjalan dari Januari hingga September 2027, dan fokus pada satu pentaksiran: MPT4, UASA atau PKSK. AIP pula program berfasa untuk membina asas menyeluruh, meliputi IQ, sahsiah, akademik dan pengetahuan am.</p></details>
   <details><summary>Bagaimana bayaran untuk Tingkatan 1 hingga 3?</summary><p>Bayaran adalah untuk edisi Januari sahaja, iaitu 4 sesi kelas.</p></details>
   <details><summary>Kalau anak terlepas kelas?</summary><p>Rakaman disediakan untuk ulang kaji. Tempoh akses bergantung pada kelas, jadi semak butiran kelas yang dipilih.</p></details>
-  <details><summary>Saya perlukan bantuan</summary><p>WhatsApp Cikgu Amirul di <a class="waL" href="https://wa.me/601154026184">011-5402 6184</a>.</p></details>
+  <details><summary>Saya ada masalah teknikal</summary><p>Tak boleh log masuk atau aktifkan kelas? WhatsApp Cikgu Amirul di <a class="waL" data-teknikal href="https://wa.me/601154026184">011-5402 6184</a>.</p></details>
  </div>
 </div></section>
 </main>
@@ -200,8 +200,10 @@ const AGENT=(()=>{const c=bersih(Q.get('code')||Q.get('agent')||Q.get('ref'));tr
 // Kod kekal dalam URL supaya link yang dikongsi semula masih bawa kod agent.
 if(AGENT&&Q.get('code')!==AGENT){const u=new URL(location);u.searchParams.delete('agent');u.searchParams.delete('ref');u.searchParams.set('code',AGENT);history.replaceState(null,'',u)}
 const kedai=url=>{const u=new URL(url);u.searchParams.set('code',AGENT||KOD);for(const[k,v]of Q)if(k.startsWith('utm_'))u.searchParams.set(k,v);return u.href};
-// Semua WhatsApp ke Cikgu Amirul, termasuk pelanggan yang datang melalui link agent. Kod agent ada dalam mesej.
-const wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(`Salam Cikgu Amirul! 👋 ${t}\n(Kod agent: ${AGENT||KOD})`)}`;
+let agents={};
+// Soalan kelas ke agent yang dikenali. Hal teknikal, dan pelanggan tanpa agent, ke Cikgu Amirul.
+const wa=(t,teknikal)=>{const no=!teknikal&&Object.hasOwn(agents,AGENT)?agents[AGENT]:'';
+ return `https://wa.me/${no||WA}?text=${encodeURIComponent(`Salam${no?'':' Cikgu Amirul'}! 👋 ${t}\n(Kod agent: ${AGENT||KOD})`)}`};
 // Kalendar Januari 2027 (1 Januari = Jumaat, jadi 4 petak kosong)
 const RINGKAS={'Bahasa Melayu':'BM','Bahasa Inggeris':'BI',Matematik:'MT',Sains:'SN',Sejarah:'SJ',PKSK:'PKSK','Simulasi PKSK Online':'SIM'};
 function kalendar(k){
@@ -210,16 +212,18 @@ function kalendar(k){
  return `<div class="kal"><h4>Jadual Januari 2027</h4><div class="kg" aria-hidden="true">${['Isn','Sel','Rab','Kha','Jum','Sab','Ahd'].map(d=>`<div class="kh">${d}</div>`).join('')}${'<div></div>'.repeat(4)}${Array.from({length:31},(_,i)=>{const d=hari[i+1];return `<div class="kd${d?d.x?' ex':' on':''}">${i+1}${d?d.t.map(t=>`<b>${t}</b>`).join(''):''}</div>`}).join('')}</div>
  <div class="lg" aria-hidden="true"><span><i></i>Kelas</span>${uji||sim?`<span class="e"><i></i>${uji?'Exam':'Simulasi'}</span>`:''}${guna.has('Matematik')?'<span>MT Matematik</span><span>SN Sains</span><span>SJ Sejarah</span>':''}</div>
  <details class="jd"><summary>Senarai tarikh dan masa</summary><ul>${k.jadual.map(([h,s,m])=>`<li><b>${h}</b><span>${s}<small>${m||k.masa}</small></span></li>`).join('')}</ul></details></div>`}
+// Poster kecil untuk kad; poster penuh dibuka bila ditekan.
+const poster=k=>`img/covers/kecil/${k.kod}.webp`;
 const kad=k=>{
  const daftar='Saya nak daftar '+k.tajuk+' ('+k.kod+').';
  const luput=k.tamat&&Date.now()>new Date(k.tamat+'T23:59:59+08:00');
  const harga=luput?'<span class="un">Semak harga terkini di kedai</span>':`<div class="pr">${k.asal?`<del>${rm(k.asal)}</del>`:''}<strong>${rm(k.harga)}</strong></div><span class="un">${k.unit}</span>`;
- return `<article class="card"><div class="kulit"><a href="img/covers/${k.kod}.webp" target="_blank" rel="noopener" aria-label="Lihat poster ${k.tajuk}"><img src="img/covers/${k.kod}.webp" width="500" height="696" alt=""></a><div class="label"><h3>${k.tajuk}</h3><p class="fk">${k.fokus}</p></div></div>
+ return `<article class="card"><div class="kulit"><a href="img/covers/${k.kod}.webp" target="_blank" rel="noopener" aria-label="Lihat poster ${k.tajuk}"><img src="${poster(k)}" width="360" height="501" alt=""></a><div class="label"><h3>${k.tajuk}</h3><p class="fk">${k.fokus}</p></div></div>
  <div class="in">${harga}${k.nota&&!luput?`<p class="nt">${k.nota}</p>`:''}
  <dl>${k.info.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
  <ul class="dp">${k.dapat.map(d=>`<li>${d}</li>`).join('')}</ul>
  ${k.jadual?kalendar(k):''}
- <div class="ft"><a class="cta" data-kod="${k.kod}" target="_blank" rel="noopener" href="${k.url?kedai(SHOP+k.url):wa(daftar)}">${k.url?'Daftar sekarang':'Daftar di WhatsApp'}</a></div></div></article>`};
+ <div class="ft"><a class="cta" data-kod="${k.kod}" target="_blank" rel="noopener" href="${k.url?kedai(SHOP+k.url):wa(daftar)}" ${k.url?'':`data-wa="${daftar}"`}>${k.url?'Daftar sekarang':'Daftar di WhatsApp'}</a></div></div></article>`};
 const ids=Object.keys(KELAS);
 $('#lv').innerHTML=ids.map(i=>`<button role="tab" id="t-${i}" data-i="${i}" aria-controls="list">${KELAS[i].nama}</button>`).join('');
 function pilih(i){
@@ -230,8 +234,16 @@ $('#lv').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;c
 // Link terus: /#tahun-6, /#tingkatan-3
 function ikutHash(){const i=location.hash.slice(1);if(KELAS[i]){pilih(i);$('#kelas').scrollIntoView()}}
 pilih('tahun-6');ikutHash();addEventListener('hashchange',ikutHash);
+// Muat poster tahap lain lepas page siap, supaya gambar terus keluar bila tukar tahap.
+const awal=[];addEventListener('load',()=>{for(const i of ids)for(const k of KELAS[i].kelas){const g=new Image();g.src=poster(k);awal.push(g)}});
 document.querySelectorAll('a[href^="https://shop.testpaper.com.my"]:not([data-kod])').forEach(a=>{a.href=kedai(a.href)});
-document.querySelectorAll('.waL').forEach(a=>{a.href=wa('Saya ada soalan tentang kelas online 2027.');a.target='_blank';a.rel='noopener'});
+function kemasWa(){
+ document.querySelectorAll('.waL').forEach(a=>{const t=a.hasAttribute('data-teknikal');a.href=wa(t?'Saya ada masalah teknikal tentang kelas online 2027.':'Saya ada soalan tentang kelas online 2027.',t);a.target='_blank';a.rel='noopener'});
+ document.querySelectorAll('#list a[data-wa]').forEach(a=>{a.href=wa(a.dataset.wa)});
+ $('.wa').setAttribute('aria-label',Object.hasOwn(agents,AGENT)?'WhatsApp agent Testpaper':'WhatsApp Cikgu Amirul')}
+kemasWa();
+// Senarai agent dibaca terus dari Go (disalin dari Kompas setiap 4 jam). Kalau gagal, WhatsApp kekal ke Cikgu Amirul.
+if(AGENT)fetch(SENARAI_AGENT).then(r=>r.json()).then(a=>{agents=Object.fromEntries(Object.entries(a).filter(([,n])=>/^60\d{8,10}$/.test(n)));kemasWa()}).catch(()=>{});
 $('#list').addEventListener('click',e=>{const a=e.target.closest('a[data-kod]');if(!a)return;const k=a.dataset.kod;
  if(window.fbq)fbq('trackCustom','KlikDaftarKelas',{kod:k,agent:AGENT||KOD});if(window.gtag)gtag('event','klik_daftar_kelas',{kod:k,agent:AGENT||KOD})});
 </script></body></html>
