@@ -2,8 +2,7 @@
 // asal/harga: RM. tamat: tarikh akhir promosi (YYYY-MM-DD); lepas tarikh ini harga promosi disembunyikan sendiri.
 // url: laluan produk di shop.testpaper.com.my; kosong = butang pergi ke WhatsApp.
 const KOD = 'DIGI002'; // kod untuk pelanggan yang datang tanpa kod agent
-const SENARAI_AGENT = 'https://go.testpaper.com.my/data/agents.json';
-const WA = '60124776184';
+const WA = '601154026184'; // Cikgu Amirul
 const SHOP = 'https://shop.testpaper.com.my/activity/';
 
 const KELAS = {

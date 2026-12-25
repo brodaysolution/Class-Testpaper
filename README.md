@@ -12,5 +12,4 @@ Link terus ke tahap: `/#tahun-4`, `/#tahun-5`, `/#tahun-6`, `/#tingkatan-1`, `/#
 ## Agent
 
 Link agent: `https://class.testpaper.com.my/?code=KODAGENT`, atau terus ke tahap: `/?code=KODAGENT#tahun-6` (kod mesti sebelum `#`).
-Kod dilekat pada semua link kedai (tanpa kod: `DIGI002`) dan diingat untuk lawatan seterusnya. WhatsApp pergi ke nombor agent; kod yang tiada dalam senarai pergi ke admin. Pautan "Saya perlukan bantuan" sentiasa ke admin.
-Tambah atau ubah agent dalam `event/megadeals-2026/agents.js` di repo Kompas-Testpaper. Go menyalinnya setiap 4 jam dan laman ini membaca salinan Go.
+Kod dilekat pada semua link kedai (tanpa kod: `DIGI002`) dan diingat untuk lawatan seterusnya. Semua WhatsApp pergi ke Cikgu Amirul (`WA` dalam `kelas.js`) dengan kod agent dalam mesej.
